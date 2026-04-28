@@ -1,0 +1,9 @@
+Logistic Regression Results:
+              precision    recall  f1-score   support
+
+           0       0.95      0.98      0.97     56863
+           1       0.98      0.95      0.96     56863
+
+    accuracy                           0.96    113726
+   macro avg       0.97      0.96      0.96    113726
+weighted avg       0.97      0.96      0.96    113726
