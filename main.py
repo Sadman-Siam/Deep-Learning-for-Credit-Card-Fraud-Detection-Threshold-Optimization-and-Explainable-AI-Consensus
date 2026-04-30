@@ -18,6 +18,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import RobustScaler, StandardScaler
 from torch.utils.data import DataLoader, TensorDataset
 
+
+#A Z M Bodruddoza Bijoy (22301678)
 # 1. Load the dataset
 df = pd.read_csv("dataset\\creditcard_2023.csv")
 
@@ -34,14 +36,14 @@ if "id" in df.columns:
 # 4. Scale the 'Amount' column
 scaler = RobustScaler()
 df["Amount"] = scaler.fit_transform(df["Amount"].values.reshape(-1, 1))
-
-
 print("\nPreprocessing complete. Data is ready for modeling.")
 
-# Set the aesthetic style of the plots (makes them look academic and professional)
+# Set the aesthetic style of the plots
 sns.set_style("whitegrid")
 plt.rcParams.update({"font.size": 12})
 
+
+#A Z M Bodruddoza Bijoy (22301678)
 # ANALYSIS 1: Correlation Matrix
 plt.figure(figsize=(12, 8))
 corr = df.corr()
@@ -61,6 +63,7 @@ print("\nTop 3 features negatively correlated with fraud:")
 print(corr_with_class.head(3))
 
 
+#Shabiba Binta Shahadat (22101907)
 # ANALYSIS 2: Transaction Amount Comparison
 plt.figure(figsize=(10, 6))
 sns.boxplot(x="Class", y="Amount", data=df, showfliers=False, palette="Set2")
@@ -69,6 +72,7 @@ plt.xticks([0, 1], ["Legitimate", "Fraudulent"])
 plt.ylabel("Transaction Amount")
 plt.savefig("results\\dataset_transaction_boxplot.png")
 
+#Shabiba Binta Shahadat (22101907)
 # ANALYSIS 3: Feature Distribution (Density Plots)
 # take two features that had high correlation from Analysis 1
 
@@ -82,7 +86,7 @@ for i, feature in enumerate(features_to_plot):
         ax=axes[i],
         color="blue",
     )
-    sns.kdeplot(
+    sns.kdeplot(    
         data=df[df["Class"] == 1][feature],
         label="Fraudulent",
         fill=True,
@@ -99,6 +103,7 @@ plt.savefig("results\\dataset_feature_distribution.png")
 # Sample the data to make plotting faster and clearer
 df_sample = df.sample(n=10000, random_state=42)
 
+#Sadman Bin Anwar Siam (22301514)
 # ANALYSIS 4: Bivariate Interactions (Top 3 Features)
 print("Generating Pairplot...")
 top_features = ["V2", "V4", "V11"]
@@ -114,6 +119,7 @@ pair_plot = sns.pairplot(
 pair_plot.fig.suptitle("Bivariate Interactions of Top Correlated Features", y=1.02)
 plt.savefig("results\\dataset_feature_interaction(Bivariate_Interactions).png")
 
+#Fariha Yasmin (22301331)
 # ANALYSIS 5: t-SNE Manifold Visualization
 print("Generating t-SNE Visualization")
 X_sample = df_sample.drop("Class", axis=1)
@@ -139,6 +145,7 @@ plt.savefig("results\\dataset_feature_t-SNE_visualization.png")
 
 # Training Basic Model Logistic Regression and Random Forest
 
+#A Z M Bodruddoza Bijoy (22301678)
 # Split features (X) and target (y)
 X = df.drop("Class", axis=1)
 y = df["Class"]
@@ -152,6 +159,7 @@ X_train, X_test, y_train, y_test = train_test_split(
 print(f"Training data shape: {X_train.shape}")
 print(f"Testing data shape: {X_test.shape}\n")
 
+#Shabiba Binta Shahadat (22101907)
 # MODEL 1: Logistic Regression
 print("--- Training Logistic Regression ---")
 lr_model = LogisticRegression(max_iter=1000)
@@ -181,6 +189,7 @@ plt.ylabel("Actual Class")
 plt.xlabel("Predicted Class")
 plt.savefig("results\\logistic_regression_confusion_matrix.png")
 
+#Fariha Yasmin (22301331)
 # MODEL 2: Random Forest
 print("\n--- Training Random Forest ---")
 rf_model = RandomForestClassifier(
@@ -213,6 +222,7 @@ plt.xlabel("Predicted Class")
 plt.savefig("results\\random_forest_confusion_matrix.png")
 
 
+#Sadman Bin Anwar Siam (22301514)
 # Building/Trainig Simple DNN Model
 
 scaler = StandardScaler()
@@ -270,7 +280,7 @@ best_val_loss = float("inf")
 patience, patience_counter = 4, 0
 best_weights = None
 
-for epoch in range(20):
+for epoch in range(50):
     model.train()
     for X_batch, y_batch in train_loader:
         optimizer.zero_grad()
@@ -351,6 +361,7 @@ scaler = checkpoint["scaler"]
 print("Model loaded successfully")
 
 
+#Shabiba Binta Shahadat (22101907)
 # REAL-WORLD SIMULATION
 print("\n--- Creating Real-World Imbalanced Test Set (99:1) ---")
 test_df = X_test.copy()
@@ -374,25 +385,42 @@ print(f"Legitimate (0): {len(legit_test)} | Fraud (1): {len(fraud_test_sampled)}
 X_rw_scaled = scaler.transform(X_real_world)
 X_rw_tensor = torch.FloatTensor(X_rw_scaled)
 
-
+#Fariha Yasmin (22301331)
 with torch.no_grad():
     dnn_rw_probabilities = loaded_model(X_rw_tensor).numpy().flatten()
 
 dnn_rw_predictions_default = (dnn_rw_probabilities > 0.5).astype(int)
 
 report_rw = classification_report(y_real_world, dnn_rw_predictions_default)
-print("\nDeep Neural Network Real-World Results (Threshold 0.5):")
+print("\nDeep Neural Network Real-World Results (Threshold 0.5 fixed):")
 print(report_rw)
-with open("results\\dnn_real_world_report.txt", "w") as f:
-    f.write("DNN Real-World Results (Threshold 0.5):\n")
+with open("results\\dnn_real_world_fixed_threshold_report.txt", "w") as f:
+    f.write("DNN Real-World Results (Threshold 0.5 fixed):\n")
     f.write(report_rw)
 
+cm_fixed = confusion_matrix(y_real_world, dnn_rw_predictions_default)
+plt.figure(figsize=(6, 4))
+sns.heatmap(
+    cm_fixed,
+    annot=True,
+    fmt="d",
+    cmap="Purples",
+    cbar=False,
+    xticklabels=["Legitimate", "Fraud"],
+    yticklabels=["Legitimate", "Fraud"],
+)
+plt.title(f"DNN Confusion Matrix (Threshold 0.5 fixed)")
+plt.ylabel("Actual Class")
+plt.xlabel("Predicted Class")
+plt.savefig("results\\dnn_real_world_fixed_threshold_confusion_matrix.png")
+
+
+#Sadman Bin Anwar Siam (22301514)
 # ALGORITHMIC THRESHOLD OPTIMIZATION
 print("\n--- Algorithmic Threshold Optimization ---")
 precisions, recalls, thresholds = precision_recall_curve(
     y_real_world, dnn_rw_probabilities
 )
-
 f1_scores = 2 * (precisions * recalls) / (precisions + recalls + 1e-10)
 
 # Find optimal threshold
@@ -424,6 +452,13 @@ plt.savefig("results\\threshold_optimization_curve.png")
 # Final Test with Optimal Threshold
 dnn_rw_predictions_optimal = (dnn_rw_probabilities > optimal_threshold).astype(int)
 
+report_rw = classification_report(y_real_world, dnn_rw_predictions_optimal)
+print(f"\nDeep Neural Network Real-World Results (With optimal threshold {optimal_threshold:.4f}):")
+print(report_rw)
+with open("results\\dnn_real_world_optimal_threshold_report.txt", "w") as f:
+    f.write(f"DNN Real-World Results With Optimal Threshold (Threshold {optimal_threshold:.4f}):\n")
+    f.write(report_rw)
+
 cm_optimal = confusion_matrix(y_real_world, dnn_rw_predictions_optimal)
 plt.figure(figsize=(6, 4))
 sns.heatmap(
@@ -438,6 +473,6 @@ sns.heatmap(
 plt.title(f"DNN Confusion Matrix (Optimal Threshold: {optimal_threshold:.4f})")
 plt.ylabel("Actual Class")
 plt.xlabel("Predicted Class")
-plt.savefig("results\\dnn_optimal_confusion_matrix.png")
+plt.savefig("results\\dnn_real_world_optimal_threshold_confusion_matrix.png")
 
-print("\nPipeline execution complete! Check the 'results' folder for all outputs.")
+print("\nAll Complete")

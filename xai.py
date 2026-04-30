@@ -11,10 +11,10 @@ import torch.nn as nn
 sns.set_style("whitegrid")
 plt.rcParams.update({"font.size": 12})
 
-print("--- Initializing Explainable AI (XAI) Pipeline ---")
+print("Explainable AI (XAI) Pipeline")
 
 
-# 1. REDEFINE THE PYTORCH ARCHITECTURE
+# 1. REDEFINING THE PYTORCH ARCHITECTURE
 class DNNClassifier(nn.Module):
     def __init__(self, input_dim):
         super().__init__()
@@ -35,6 +35,7 @@ class DNNClassifier(nn.Module):
         return self.network(x)
 
 
+#A Z M Bodruddoza Bijoy (22301678)
 # 2. LOAD SAVED MODEL, SCALER, AND DATA
 print("Loading model and scaler from dnn_model.pt...")
 checkpoint = torch.load("results\\dnn_model.pt", weights_only=False)
@@ -62,9 +63,9 @@ X_scaled = scaler.transform(X_sample)
 X_tensor = torch.FloatTensor(X_scaled)
 
 
+#Sadman Bin Anwar Siam (22301514)
 # 3. WRAPPER FUNCTION FOR LIME AND SHAP
 def predict_proba_wrapper(numpy_data):
-    """Takes numpy data, converts to tensor, passes through model, outputs [P(Legit), P(Fraud)]"""
     tensor_data = torch.FloatTensor(numpy_data)
     with torch.no_grad():
         fraud_probs = model(tensor_data).numpy().flatten()
@@ -74,7 +75,7 @@ def predict_proba_wrapper(numpy_data):
 
 
 # 4. SHAP
-print("\nGenerating SHAP Explanations (This may take a minute...)")
+print("\nGenerating SHAP Explanations")
 
 background_data = shap.sample(X_scaled, 100)
 test_data = shap.sample(X_scaled, 200)
@@ -96,7 +97,7 @@ plt.clf()
 
 
 # 5. LIME
-print("\nGenerating LIME Explanation for a single Fraudulent transaction...")
+print("\nGenerating LIME Explanation for a single Fraudulent transaction")
 
 fraud_indices = np.where(y_sample == 1)[0]
 sample_idx = fraud_indices[0]
@@ -122,4 +123,4 @@ plt.tight_layout()
 plt.savefig("results\\xai_lime_explanation.png")
 print("Saved LIME plot to results\\xai_lime_explanation.png")
 
-print("\n✅ XAI Pipeline Complete! Your model is now a 'Glass Box'.")
+print("\nXAI Complete.")
